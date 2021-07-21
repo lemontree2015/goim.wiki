@@ -1,0 +1,38 @@
+## 1.monitor_server 服务注册与发现
+-  1.1 chat_room、chat_server、chat_session服务启动时向monitor_serverv发送注册(Register)消息，之后每间隔N秒（对应配制：service.cron.register）再次发送注册消息
+
+-  1.2 monitor_server每隔N秒检测注册服务池中服务活跃状态，清理不活跃（心跳间隔超出service.gc.timeout）服务
+
+## 2.chat_session维护客户端长链接Session映射关系（用户连接在哪台chat_server服务）
+-  2.1 当前版本chat_session固定为16个分片（gim_session.shards = 0:1:2:3:4:5:6:7:8:9:10:11:12:13:14:15:），单进程可启动一个或多个分片，也可将16个分片分布在多台服务器上分开部署
+
+-  2.2 根据用户Account Md5取字符串首位字符则对应该用户Session信息存储在哪台chat_session
+
+-  2.3 PingRequest定期刷新客户端活跃状态，服务端定期清理不活跃Session信息（service.gc.timeout）
+
+## 3.chat_server客户端长链接
+
+-  3.1 可无限扩容，启动新服务把当前服务对应Index（gim_server.index）添加到服务列表（gim_server.indexs，全局广播用到）
+
+-  3.2 定期（session.gc.interval）清理不活跃（session.gc.timeout）用户
+
+## 4.chat_room聊天室服务
+-  4.1 当前版本chat_room固定为16个分片（gim_chatroom.shards = 0:1:2:3:4:5:6:7:8:9:10:11:12:13:14:15:），单进程可启动一个或多个分片，也可将16个分片分布在多台服务器上分开部署
+
+-  4.2 根据用户RoomId Md5取字符串首位字符则对应该房间用户及聊天信息转发到在哪台chat_room（后续增加独享资源房间）
+
+-  4.3 定期清理不活跃用户和房间
+
+## 5.chat_restapi HTTP Restapi接口
+-  5.1 支持接口见RestApi部分
+
+## 6.压力测试
+-  6.1 当前工具测试一对一消息处理能力，需启动monitor_server、chat_session、chat_server，后结完善一对多消息压测
+-  6.2 配制参数
+
+| 参数  | 备注  |
+|---|---|
+| gim_server.address  | chat_server地址  |
+| auth.token.secret  | 认证密钥  |
+| stress.user.count  | 并发用户数，每用户一个协程处理消息  |
+| stress.loop.count  |  每用户发送消息数量 |
