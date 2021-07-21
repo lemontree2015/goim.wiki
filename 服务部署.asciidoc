@@ -30,6 +30,7 @@
 -  6.1 当前工具测试一对一消息处理能力，需启动monitor_server、chat_session、chat_server，后结完善一对多消息压测
 -  6.2 配制参数
 
+
 | 参数  | 备注  |
 |---|---|
 | gim_server.address  | chat_server地址  |
